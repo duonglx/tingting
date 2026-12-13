@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Stub agy: -p phải là cờ cuối cùng mang prompt (giống agy thật v1.5.x).
+set -eu
+prompt=""; mode=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -p|--print) prompt="${2:-}"; shift;;
+    --mode) mode="$2"; shift;;
+    --print-timeout|--output-format|--model) shift;;
+  esac; shift
+done
+case "$prompt" in -*|"") echo "stub-agy: -p took '$prompt' as prompt" >&2; exit 2;; esac
+[ "$mode" = plan ] || { echo "stub-agy: expected --mode plan" >&2; exit 3; }
+printf '| AC | evidence | status |\n|---|---|---|\n| AC1 | tests/t.sh | MET |\n\nVERDICT: %s\n' "${STUB_ACCEPT:-PASS}"

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Stub codex: kiểm cờ bắt buộc, đọc prompt stdin, ghi câu trả lời vào -o.
+set -eu
+out=""; dir=""; sandbox=""; seen_dash=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--output-last-message) out="$2"; shift;;
+    -C|--cd) dir="$2"; shift;;
+    -s|--sandbox) sandbox="$2"; shift;;
+    -) seen_dash=1;;
+  esac; shift
+done
+[ "$sandbox" = read-only ] || { echo "stub-codex: sandbox must be read-only (got '$sandbox')" >&2; exit 3; }
+[ -n "$out" ] && [ -d "$dir" ] && [ $seen_dash = 1 ] || { echo "stub-codex: missing -o/-C/-" >&2; exit 3; }
+prompt=$(cat)
+printf '%s\n' "$prompt" > "${STUB_LOG:-/dev/null}"
+case "$prompt" in
+  *"Review milestone"*) printf '### R-M1-001 [P2] stub finding\n- Location: src/app.sh:1\n- Problem: x\n- Evidence: y\n- Fix: z\n\nVERDICT: %s\n' "${STUB_VERDICT:-APPROVE}" > "$out";;
+  *) printf '### C-001 [P1] stub critique\n- Location: docs/idea.md\n- Problem: x\n- Evidence: y\n- Fix: z\n' > "$out";;
+esac
