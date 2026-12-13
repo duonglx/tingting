@@ -8,6 +8,7 @@ rc="${ZSHRC:-$HOME/.zshrc}"
 mkdir -p "$HOME/.local/bin" "$HOME/.config" "$HOME/.claude-shbvn" "$HOME/.claude-personal"
 
 install -m 755 "$here/../delegate/ask.sh" "$HOME/.local/bin/ask-ai"
+install -m 755 "$here/../delegate/handoff.sh" "$HOME/.local/bin/ai-handoff"
 sed "s|:=\$HOME/work/shbvn}|:=$shb}|" "$here/ai-accounts.zsh" > "$HOME/.config/ai-accounts.zsh"
 
 line='[ -f "$HOME/.config/ai-accounts.zsh" ] && source "$HOME/.config/ai-accounts.zsh"'
@@ -25,4 +26,6 @@ Bước tiếp:
   4. Chạy 'agy' một lần để đăng nhập Google Ultra, rồi thử trong repo cá nhân:
        AI_DELEGATE=personal ask-ai gemini "Liệt kê các module chính của repo này"
   5. Trong cldx, gõ /memory để xác nhận quy tắc uỷ thác đã được nạp.
+  6. Khi Claude Ultra chạm giới hạn: trong repo cá nhân gõ 'agyx' để làm tiếp bằng Google Ultra.
+     (tuỳ chọn) chạy 'agy models', rồi thêm vào ~/.zshrc: export AGY_CLAUDE_MODEL="<tên model Claude Opus>"
 MSG
