@@ -1,0 +1,13 @@
+// zellij --layout .config/zellij-ai.kdl
+layout {
+  tab name="ai" focus=true {
+    pane split_direction="vertical" {
+      pane name="claude (driver)" command="claude" size="50%"
+      pane split_direction="horizontal" {
+        pane name="reviews: codex / agy"            // chạy scripts/ai/*.sh ở đây
+        pane name="git" command="lazygit"
+      }
+    }
+  }
+  tab name="tests" { pane name="watch" }
+}
