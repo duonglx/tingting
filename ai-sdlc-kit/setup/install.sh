@@ -28,4 +28,8 @@ Bước tiếp:
   5. Trong cldx, gõ /memory để xác nhận quy tắc uỷ thác đã được nạp.
   6. Khi Claude Ultra chạm giới hạn: trong repo cá nhân gõ 'agyx' để làm tiếp bằng Google Ultra.
      (tuỳ chọn) chạy 'agy models', rồi thêm vào ~/.zshrc: export AGY_CLAUDE_MODEL="<tên model Claude Opus>"
+  7. Để làm tiếp TỪ XA (điện thoại) khi Claude hết hạn mức:
+       - chạy một lần trên Mac: agy remote-control start
+       - dán nội dung setup/AGENTS-snippet.md vào AGENTS.md của từng repo cá nhân
+       - trên điện thoại mở antigravity.google.com, chọn máy Mac, mở repo, gõ: "làm tiếp việc của Claude"
 MSG
