@@ -2,11 +2,16 @@
 # ask.sh <gemini|codex> "<câu hỏi>"
 # Đẩy một việc CHỈ ĐỌC (khảo sát codebase, đọc tài liệu/log dài, tra cứu, ý kiến thứ hai)
 # sang gói Google Ultra (agy) hoặc ChatGPT (codex). In câu trả lời ra stdout.
-# Exit: 0 ok · 2 sai cách gọi · 3 model lỗi/trả rỗng · 4 model đã sửa file · 5 chưa đăng nhập
+# Exit: 0 ok · 2 sai cách gọi · 3 model lỗi/trả rỗng · 4 model đã sửa file · 5 chưa đăng nhập · 6 bị chặn (repo công ty / không phải phiên cá nhân)
 set -uo pipefail
 who="${1:-}"; q="${2:-}"
 [ -n "$q" ] || { echo "usage: ask.sh <gemini|codex> \"question\"" >&2; exit 2; }
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "ERROR: không ở trong git repo" >&2; exit 2; }
+# Hàng rào dữ liệu: chỉ phiên cá nhân (mở bằng `cldx`) mới được gửi nội dung repo sang Google/OpenAI.
+# Exit 6 = bị chặn theo chính sách; không được tìm cách vượt.
+shb="${SHBVN_ROOT:-$HOME/work/shbvn}"
+case "$root/" in "$shb"/*) echo "BLOCKED: repo thuộc SHBVN ($shb). Không gửi code công ty sang tài khoản cá nhân." >&2; exit 6;; esac
+[ "${AI_DELEGATE:-}" = personal ] || { echo "BLOCKED: uỷ thác chỉ bật trong phiên cá nhân (mở Claude bằng lệnh cldx)." >&2; exit 6; }
 # Luôn dùng hạn mức gói, không để CLI chuyển sang tính tiền API.
 unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN OPENAI_API_KEY CODEX_API_KEY
 [ -n "${ALLOW_GEMINI_API:-}" ] || unset GEMINI_API_KEY GOOGLE_API_KEY

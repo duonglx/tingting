@@ -3,7 +3,8 @@
 set -u
 here=$(cd "$(dirname "$0")" && pwd); ask="$here/../delegate/ask.sh"
 export PATH="$here/stubs:$PATH"
-t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+export AI_DELEGATE=personal SHBVN_ROOT=/nonexistent-shbvn
+t=$(mktemp -d)   # thư mục tạm, hệ điều hành tự dọn
 cd "$t" && git init -q && echo a > f && git add f && git -c user.email=t@t -c user.name=t commit -qm i
 pass=0; fail=0
 check() { # tên, exit mong đợi, lệnh...
@@ -23,4 +24,7 @@ rm -f stub-wrote-this.txt
 echo dirty >> f   # cây đang có thay đổi chưa commit vẫn phải chạy được
 check "chạy khi cây đang bẩn"     0 "$ask" gemini "x"
 check "cờ đặt sau -p bị bắt"      3 env AGY_FLAGS="--mode plan" AGY_BIN="$here/stubs/agy-badorder" "$ask" gemini "x"
+check "không phải phiên cá nhân → chặn" 6 env -u AI_DELEGATE "$ask" gemini "x"
+check "repo công ty → chặn"            6 env SHBVN_ROOT="$(dirname "$t")" "$ask" gemini "x"
+check "repo công ty → chặn cả codex"   6 env SHBVN_ROOT="$(dirname "$t")" "$ask" codex "x"
 echo "passed=$pass failed=$fail"; [ $fail -eq 0 ]
