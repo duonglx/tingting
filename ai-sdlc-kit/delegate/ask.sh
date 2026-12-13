@@ -35,7 +35,8 @@ case "$who" in
     ;;
   codex)
     cx=${CODEX_BIN:-codex}
-    "$cx" login status 2>&1 </dev/null | grep -qi "not logged in" && { echo "ERROR: codex chưa đăng nhập (chạy 'codex login')" >&2; exit 5; }
+    st=$("$cx" login status 2>&1 </dev/null || true)
+    case "$st" in *[Nn]ot\ logged\ in*) echo "ERROR: codex chưa đăng nhập (chạy 'codex login')" >&2; exit 5;; esac
     # Cờ đã kiểm với codex-cli 0.177.4.
     printf '%s' "$q$rules" | $cx exec ${CODEX_FLAGS:--s read-only --ephemeral} -C "$root" -o "$out" - >/dev/null 2>"$err"; rc=$?
     ;;
