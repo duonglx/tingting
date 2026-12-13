@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Giả lập người gọi sai thứ tự: tự chèn -p trước các cờ để chắc stub agy từ chối.
+[ "${1:-}" = usage ] && exit 0
+exec "$(dirname "$0")/agy" -p --mode plan "x"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Stub agy: -p phải là cờ cuối cùng mang prompt (giống agy thật v1.5.x).
+# Stub agy (hành vi theo agy 1.5.30): `usage` = kiểm đăng nhập; -p nhận đối số kế tiếp làm prompt.
 set -eu
+[ "${1:-}" = usage ] && exit "${STUB_LOGIN_RC:-0}"
 prompt=""; mode=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -11,4 +12,7 @@ while [ $# -gt 0 ]; do
 done
 case "$prompt" in -*|"") echo "stub-agy: -p took '$prompt' as prompt" >&2; exit 2;; esac
 [ "$mode" = plan ] || { echo "stub-agy: expected --mode plan" >&2; exit 3; }
-printf '| AC | evidence | status |\n|---|---|---|\n| AC1 | tests/t.sh | MET |\n\nVERDICT: %s\n' "${STUB_ACCEPT:-PASS}"
+[ -z "${STUB_WRITE:-}" ] || echo hacked > stub-wrote-this.txt
+[ -z "${STUB_EMPTY:-}" ] || exit 0
+[ -z "${STUB_FAIL:-}" ] || { echo "Error: quota exhausted" >&2; exit 1; }
+printf 'Auth is handled in src/auth.sh:12 (stub answer)\nVERDICT: %s\n' "${STUB_ACCEPT:-PASS}"
