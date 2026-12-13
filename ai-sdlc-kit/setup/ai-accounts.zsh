@@ -18,7 +18,7 @@ cldx() {
   if _ai_in_shbvn; then
     echo "cldx: đây là repo SHBVN. Không dùng tài khoản cá nhân cho code công ty — dùng 'cld'." >&2; return 1
   fi
-  AI_DELEGATE=personal CLAUDE_CONFIG_DIR="$HOME/.claude-personal" claude "$@"
+  env AI_DELEGATE=personal CLAUDE_CONFIG_DIR="$HOME/.claude-personal" claude "$@"
 }
 
 # agyx = đường dự phòng cho dự án CÁ NHÂN khi Claude chạm giới hạn: làm tiếp trong Antigravity CLI
