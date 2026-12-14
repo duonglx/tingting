@@ -5,14 +5,9 @@
 # ai-handoff --print  → in luôn nội dung.
 set -uo pipefail
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "ERROR: không ở trong git repo" >&2; exit 2; }
-here=$(cd "$(dirname "$0")" && pwd)
-"$here/ai-is-company" "$root"; ic=$?
-[ $ic -eq 1 ] || { echo "BLOCKED: repo thuộc công ty hoặc chưa xác định được (mã $ic). Không chuyển ngữ cảnh công ty sang tài khoản cá nhân." >&2; exit 6; }
 out="$(cd "$root" && cd "$(git rev-parse --git-dir)" && pwd)/ai-handoff.md"
 # Tìm bản ghi phiên: thư mục cấu hình cá nhân và thư mục mặc định (app desktop / Remote Control).
-# KHÔNG bao giờ đọc ~/.claude-shbvn.
 if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then cfgs="$CLAUDE_CONFIG_DIR"; else cfgs="$HOME/.claude-personal:$HOME/.claude"; fi
-case ":$cfgs:" in *shbvn*) echo "BLOCKED: không đọc bản ghi phiên của tài khoản công ty." >&2; exit 6;; esac
 
 {
   echo "# Handoff — $(basename "$root") — $(date '+%Y-%m-%d %H:%M')"

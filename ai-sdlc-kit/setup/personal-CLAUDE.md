@@ -1,4 +1,4 @@
-## Uỷ thác việc đọc sang Google Ultra (chỉ áp dụng cho phiên cá nhân)
+## Uỷ thác việc đọc sang Google Ultra
 
 Bạn (Claude) là người DUY NHẤT viết và sửa code. Gemini chỉ làm việc đọc.
 
@@ -15,5 +15,5 @@ KHÔNG uỷ thác: việc sửa code; tra cứu nhỏ (1–3 file, một lệnh 
 Sau khi nhận câu trả lời:
 - Coi đó là gợi ý, không phải sự thật. Mở đúng các `path:line` được trích để kiểm lại trước khi sửa code.
 - Script thoát khác 0: báo tôi một dòng rồi tự làm việc đó. Không sửa script.
-- Exit 4 (model đã sửa file): DỪNG và báo tôi. Exit 6 (bị chặn): DỪNG, không tìm cách khác để gửi nội dung ra ngoài.
+- Exit 4 (model đã sửa file): DỪNG và báo tôi.
 - Không gọi quá 3 lần cho một yêu cầu của tôi.

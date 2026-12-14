@@ -1,16 +1,14 @@
 # Hướng dẫn cài đặt trên Mac
 
-Kết quả sau khi cài:
+Bạn tự chọn tài khoản bằng lệnh gõ. Không có kiểm tra thư mục nào.
 
-| Lệnh | Dùng cho | Tài khoản |
+| Lệnh | Tài khoản | Ghi chú |
 |---|---|---|
-| `cld` | Repo công ty SHBVN | Claude Max (công ty). Không có đường nào sang Google |
-| `cldx` | Dự án cá nhân | Claude Ultra (cá nhân). Claude tự đẩy việc đọc sang Google Ultra |
-| `agyx` | Dự án cá nhân, khi Claude hết hạn mức | Google Ultra (Antigravity CLI), nối tiếp ngữ cảnh từ Claude |
+| `clds` | Claude Max (SHBVN) | Claude Code bình thường |
+| `cldx` | Claude Ultra (XOM) | Claude tự đẩy việc đọc sang Google Ultra để đỡ tốn hạn mức Claude |
+| `agyx` | Google Ultra (Antigravity CLI) | Làm tiếp khi Claude hết hạn mức, có kèm ngữ cảnh phiên Claude gần nhất |
 
-Thời gian: khoảng 20 phút. Mọi bước chạy trong Terminal (zsh mặc định của macOS).
-
----
+Thời gian: khoảng 15 phút. Mọi bước chạy trong Terminal (zsh).
 
 ## Bước 0 — Kiểm tra điều kiện
 
@@ -18,8 +16,7 @@ Thời gian: khoảng 20 phút. Mọi bước chạy trong Terminal (zsh mặc �
 git --version && python3 --version && claude --version
 ```
 
-- Thiếu `git` hoặc `python3`: chạy `xcode-select --install`.
-- Thiếu `claude` hoặc bản cũ: cài/cập nhật Claude Code (`claude update`). Cần bản mới để hai tài khoản không đăng nhập đè nhau.
+Thiếu `git` hoặc `python3`: chạy `xcode-select --install`. Cập nhật Claude Code: `claude update` (cần bản mới để hai tài khoản không đăng nhập đè nhau).
 
 ## Bước 1 — Cài Antigravity CLI (`agy`)
 
@@ -27,138 +24,88 @@ git --version && python3 --version && claude --version
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
-Script chính thức của Google, cài vào `~/.local/bin/agy`. Mở terminal mới rồi kiểm tra: `agy --version` (đã thử với bản 1.5.30).
+Mở terminal mới, kiểm tra: `agy --version`.
 
-## Bước 2 — Gom repo công ty về một thư mục gốc
-
-Chọn MỘT thư mục chứa mọi repo SHBVN, ví dụ `~/work/shbvn`. Tạo thư mục và chuyển các repo công ty vào đó **trước khi cài** (bộ cài từ chối nếu thư mục chưa tồn tại).
-
-Lớp chặn nhận diện repo công ty theo hai cách:
-- **Đường dẫn** (bắt buộc): mọi thứ nằm dưới thư mục gốc này, kể cả khi đi vào qua symlink hoặc gõ khác chữ hoa/thường.
-- **Git remote** (tuỳ chọn, nên dùng): repo có remote khớp một mẫu, ví dụ tên máy chủ git của công ty. Cách này bắt được cả repo công ty lỡ clone ra ngoài thư mục gốc.
-
-## Bước 3 — Tải bộ cài và chạy
+## Bước 2 — Tải bộ cài và chạy
 
 ```bash
 git clone --depth 1 --branch claude/ecstatic-shannon-dgsuws \
   https://github.com/duonglx/tingting.git ~/ttn-kit
-
-SHBVN_ROOT=~/work/shbvn SHBVN_REMOTE_PATTERN='<mẫu máy chủ git công ty>' \
-  bash ~/ttn-kit/ai-sdlc-kit/setup/install.sh
+bash ~/ttn-kit/ai-sdlc-kit/setup/install.sh
 ```
 
-Thay `~/work/shbvn` bằng thư mục ở Bước 2. `SHBVN_REMOTE_PATTERN` là regex khớp địa chỉ git của công ty (ví dụ `gitlab\.tencongty\.vn`); bỏ dòng đó nếu không dùng. Bộ cài:
-- đặt `ask-ai`, `ai-handoff`, `ai-is-company` vào `~/.local/bin/`;
-- ghi cấu hình vào `~/.config/ai-accounts.conf` (sửa file này nếu sau này đổi thư mục);
-- tạo `~/.config/ai-accounts.zsh` (các lệnh `cld`, `cldx`, `agyx`);
-- thêm 3 dòng vào cuối `~/.zshrc`;
-- tạo `~/.claude-shbvn/` và `~/.claude-personal/` (kèm quy tắc uỷ thác trong `~/.claude-personal/CLAUDE.md`).
+Bộ cài: đặt `ask-ai`, `ai-handoff` vào `~/.local/bin/`; tạo `~/.config/ai-accounts.zsh` (các lệnh `clds`, `cldx`, `agyx`); thêm 3 dòng vào cuối `~/.zshrc`; tạo `~/.claude-shbvn/` và `~/.claude-personal/` (kèm quy tắc uỷ thác trong `~/.claude-personal/CLAUDE.md`). Không đụng tới `~/.claude` hiện có.
 
-Không đụng tới `~/.claude` hiện có. Chạy lại nhiều lần không bị trùng.
-
-## Bước 4 — Mở terminal MỚI và kiểm tra
+## Bước 3 — Mở terminal MỚI và kiểm tra
 
 ```bash
-whence -w cld cldx agyx      # cả ba phải là "function"
-whence ask-ai ai-handoff ai-is-company   # phải in ra đường dẫn trong ~/.local/bin
-cd ~/work/shbvn/<một-repo> && ai-is-company; echo $?   # phải ra 0 (công ty)
-cd ~/<một-repo-cá-nhân>   && ai-is-company; echo $?   # phải ra 1 (cá nhân)
+whence -w clds cldx agyx     # cả ba phải là "function"
+whence ask-ai ai-handoff     # phải in ra đường dẫn trong ~/.local/bin
 ```
 
-## Bước 5 — Đăng nhập tài khoản công ty
+## Bước 4 — Đăng nhập hai tài khoản Claude
 
 ```bash
-cd ~/work/shbvn/<một-repo>
-cld
+clds     # → /login bằng tài khoản Claude Max (SHBVN) → /status để xác nhận → thoát
+cldx     # → /login bằng tài khoản Claude Ultra (XOM)  → /status để xác nhận
 ```
 
-Trong Claude Code: `/login` → chọn tài khoản Claude Max của công ty. Gõ `/status` để xác nhận đúng tài khoản.
-
-## Bước 6 — Đăng nhập tài khoản cá nhân
-
-```bash
-cd ~/<một-repo-cá-nhân>
-cldx
-```
-
-Trong Claude Code: `/login` → tài khoản Claude Ultra cá nhân. Gõ `/status` để xác nhận.
-Gõ `/memory` để xác nhận file `~/.claude-personal/CLAUDE.md` (quy tắc uỷ thác) đã được nạp.
+Trong `cldx`, gõ `/memory` để xác nhận file `~/.claude-personal/CLAUDE.md` đã được nạp.
 
 > Hai thư mục cấu hình mới trống: plugin, MCP, cài đặt cũ trong `~/.claude` không tự chuyển sang. Cài lại những gì cần trong từng lệnh.
 
-## Bước 7 — Đăng nhập Google Ultra
+## Bước 5 — Đăng nhập Google Ultra
 
 ```bash
-agy            # lần đầu sẽ mở trình duyệt để đăng nhập; đăng nhập xong thì thoát
+agy            # lần đầu mở trình duyệt để đăng nhập; xong thì thoát
 agy usage      # xem hai đồng hồ hạn mức: Gemini và Claude
-agy models     # xem tên các model tài khoản bạn có
+agy models     # xem tên các model
 ```
 
-Nếu danh sách có Claude Opus và bạn muốn `agyx` mặc định dùng nó, thêm vào cuối `~/.zshrc`:
+Nếu có Claude Opus và muốn `agyx` mặc định dùng nó, thêm vào cuối `~/.zshrc`:
 
 ```bash
 export AGY_CLAUDE_MODEL="<tên chính xác từ agy models>"
 ```
 
-## Bước 8 — Thử uỷ thác (bằng tay trước)
+## Bước 6 — Thử uỷ thác bằng tay
 
-Trong một repo cá nhân:
-
-```bash
-AI_DELEGATE=personal ask-ai gemini "Liệt kê các module chính của repo này và nhiệm vụ từng cái"
-```
-
-Phải nhận được câu trả lời có trích dẫn `file:dòng`. Rồi thử lớp chặn trong một repo công ty:
+Trong một repo bất kỳ:
 
 ```bash
-cd ~/work/shbvn/<một-repo> && AI_DELEGATE=personal ask-ai gemini "test"
-# phải in: BLOCKED: repo thuộc công ty ...
+ask-ai gemini "Liệt kê các module chính của repo này và nhiệm vụ từng cái"
 ```
 
-## Bước 9 — Cho Claude tự gọi không cần hỏi quyền
+Phải nhận được câu trả lời có trích dẫn `file:dòng`.
 
-Tạo (hoặc sửa) `~/.claude-personal/settings.json`:
+## Bước 7 — Cho Claude tự gọi không cần hỏi quyền
+
+Tạo `~/.claude-personal/settings.json` (nếu đã có thì chỉ thêm mục vào danh sách `allow`):
 
 ```json
-{
-  "permissions": { "allow": ["Bash(ask-ai:*)"] }
-}
+{ "permissions": { "allow": ["Bash(ask-ai:*)"] } }
 ```
-
-Nếu file đã có nội dung thì chỉ thêm mục `"Bash(ask-ai:*)"` vào danh sách `allow`, đừng ghi đè.
 
 Thử trong `cldx`: *"Khảo sát xem luồng đăng nhập của repo này đi qua những file nào. Hỏi Gemini trước."*
 Claude phải gọi `ask-ai gemini ...`, rồi mở lại các dòng được trích để kiểm.
 
-## Bước 10 — Chuẩn bị từng repo cá nhân
+## Bước 8 — Thử làm tiếp bằng Google Ultra
 
-Trong mỗi repo cá nhân muốn dùng đường dự phòng:
-
-1. Dán nội dung `~/ttn-kit/ai-sdlc-kit/setup/AGENTS-snippet.md` vào `AGENTS.md` (tạo mới nếu chưa có). `agy` tự đọc file này.
-2. Để Claude dùng chung quy tắc: trong `CLAUDE.md` thêm dòng `@AGENTS.md`.
-
-## Bước 11 — Thử đường dự phòng
-
-Trong repo cá nhân vừa làm việc với `cldx`:
+Trong repo vừa làm việc với `cldx`:
 
 ```bash
 agyx
 ```
 
-`agy` mở ra, đọc ngữ cảnh, tóm tắt việc đang dở trong 5 dòng và chờ bạn xác nhận.
+`agy` mở ra, tóm tắt việc đang dở trong 5 dòng và chờ bạn xác nhận. `agyx --fresh` mở không kèm ngữ cảnh.
 
-## Bước 12 — (Tuỳ chọn) Làm tiếp từ điện thoại
+## Bước 9 — (Tuỳ chọn) Làm tiếp từ điện thoại
 
-```bash
-agy remote-control start     # chạy một lần; cài dịch vụ nền
-agy remote-control status
-```
+1. Chạy một lần: `agy remote-control start` (cài dịch vụ nền). Giữ Mac thức và có mạng.
+2. Dán nội dung `~/ttn-kit/ai-sdlc-kit/setup/AGENTS-snippet.md` vào `AGENTS.md` của repo muốn dùng (`agy` tự đọc file này). Để Claude dùng chung: thêm dòng `@AGENTS.md` vào `CLAUDE.md`.
+3. Khi Claude hết hạn mức: trên điện thoại mở trang điều khiển của Antigravity, chọn máy Mac, mở repo, gõ **"làm tiếp việc của Claude"**.
 
-Giữ Mac thức và có mạng. Khi Claude hết hạn mức: trên điện thoại mở trang điều khiển của Antigravity, đăng nhập tài khoản Google Ultra, chọn máy Mac, mở repo, gõ **"làm tiếp việc của Claude"**.
-
-> Địa chỉ trang điều khiển (`antigravity.google.com`) lấy từ hướng dẫn bên thứ ba; nếu không đúng, xem địa chỉ mà `agy remote-control status` in ra.
-
-**Nếu bạn điều khiển Claude Code từ app Claude (Remote Control):** phiên phải chạy bằng tài khoản cá nhân thì quy tắc uỷ thác mới có hiệu lực. Thử khởi động từ repo cá nhân bằng `cldx remote-control`. Phiên mở từ app desktop dùng cấu hình mặc định `~/.claude`: ở đó `ask-ai` bị chặn (không phải phiên `cldx`), nhưng `agyx` và "làm tiếp việc của Claude" vẫn tìm được hội thoại vì `ai-handoff` đọc cả `~/.claude`.
+> Địa chỉ trang điều khiển (`antigravity.google.com`) lấy từ hướng dẫn bên thứ ba; nếu không đúng, xem thông tin `agy remote-control status` in ra.
 
 ---
 
@@ -166,36 +113,33 @@ Giữ Mac thức và có mạng. Khi Claude hết hạn mức: trên điện tho
 
 | Tình huống | Làm gì |
 |---|---|
-| Việc công ty | `cd` vào repo SHBVN → `cld` |
-| Việc cá nhân | `cd` vào repo → `cldx` |
-| Claude Ultra hết hạn mức, đang ngồi máy | `agyx` |
-| Claude Ultra hết hạn mức, đang ở xa | Trang Antigravity trên điện thoại → "làm tiếp việc của Claude" |
-| Quay lại Claude sau khi dùng agy | Commit trước, rồi `cldx` và bảo Claude đọc `git log` + diff |
+| Việc SHBVN | `clds` |
+| Việc cá nhân | `cldx` |
+| Muốn đỡ tốn Claude cho việc đọc nhiều | Trong `cldx` Claude tự gọi; hoặc nhắc "hỏi Gemini trước" |
+| Claude hết hạn mức, đang ngồi máy | `agyx` |
+| Claude hết hạn mức, đang ở xa | Trang Antigravity trên điện thoại → "làm tiếp việc của Claude" |
+| Quay lại Claude sau khi dùng agy | Commit trước, rồi mở lại Claude và bảo đọc `git log` + diff |
 | Xem hạn mức | `/usage` trong Claude Code · `agy usage` |
+
+## Cần biết
+
+- **Uỷ thác tự động chỉ có trong `cldx`**, vì quy tắc nằm ở `~/.claude-personal/CLAUDE.md`. Phiên `clds` không có quy tắc này nên Claude không tự gọi Gemini. Muốn `clds` cũng tự uỷ thác: chép file đó sang `~/.claude-shbvn/CLAUDE.md` (khi đó code trong phiên `clds` sẽ được gửi sang tài khoản Google của bạn).
+- **`agyx` lấy hội thoại từ phiên `cldx` hoặc phiên mặc định (`~/.claude`)**. Sau phiên `clds`, `agyx` chỉ có trạng thái git. Phiên cloud không để lại bản ghi trên Mac.
+- **Ngữ cảnh `agyx` gửi sang Google gồm 12 tin nhắn cuối.** Nếu từng dán khoá/mật khẩu vào Claude, dùng `agyx --fresh`.
+- **App Claude trên desktop và extension trong IDE không đi qua `clds`/`cldx`**; chúng dùng cấu hình mặc định `~/.claude`.
+- **Chưa thử với tài khoản thật.** Đã test bằng CLI giả lập trên zsh 5.9 (`tests/test-ask.sh`, `tests/test-shell.sh`). Các bước 4–9 là lần chạy thật đầu tiên.
 
 ## Xử lý sự cố
 
-| Hiện tượng | Nguyên nhân / cách sửa |
+| Hiện tượng | Cách sửa |
 |---|---|
-| `cld: thư mục này không phải repo SHBVN` | Repo chưa nằm trong thư mục gốc và remote không khớp mẫu. Chuyển repo, hoặc sửa `~/.config/ai-accounts.conf` |
-| `cldx`/`agyx`: `chưa xác định được (mã 2)` | Thiếu hoặc sai `~/.config/ai-accounts.conf` (thư mục gốc không tồn tại). Lệnh cá nhân tự khoá cho an toàn. Chạy lại bộ cài |
-| Gõ `claude` bị nhắc dùng `cld`/`cldx` | Cố ý, để không dùng nhầm tài khoản. `claude update`, `claude --version`, `claude doctor` vẫn chạy. Bỏ qua một lần: `command claude ...` |
-| `cldx` lại đòi đăng nhập sau khi đăng nhập `cld` | Claude Code bản cũ dùng chung Keychain. Cập nhật: `claude update` |
+| `cldx` đòi đăng nhập lại sau khi đăng nhập `clds` | Claude Code bản cũ dùng chung Keychain. Chạy `claude update` |
 | `ask-ai`: `chưa đăng nhập` (exit 5) | Chạy `agy` một lần để đăng nhập |
-| `ask-ai`: `BLOCKED` (exit 6) | Đang ở repo công ty, cấu hình thiếu, hoặc không chạy trong phiên `cldx` |
+| `ask-ai` chạy lâu | Mỗi lần gọi tối đa 9 phút. Hỏi câu hẹp hơn |
+| `ask-ai`: `đã thay đổi file` (exit 4) | `agy` đã ghi file dù được yêu cầu chỉ đọc. Xem `git status` |
 | Muốn hỏi model Claude của gói Google thay vì Gemini | `ASK_MODEL="<tên từ agy models>" ask-ai gemini "..."` |
-| `ask-ai` treo lâu | `agy` giới hạn 9 phút mỗi lần gọi. Hỏi câu hẹp hơn |
-| `ask-ai`: `đã thay đổi file` (exit 4) | `agy` đã ghi file dù được yêu cầu chỉ đọc. Xem `git status`, hoàn tác nếu cần |
-| `agyx` chỉ có trạng thái git, không có hội thoại | Thiếu `python3`, hoặc repo chưa từng mở bằng Claude Code trên máy này (phiên cloud không để lại bản ghi trên Mac) |
-
-## Giới hạn cần biết
-
-- **App Claude trên desktop và extension trong IDE không đi qua `cld`/`cldx`.** Chúng dùng cấu hình mặc định; tự kiểm tài khoản đang đăng nhập ở đó.
-- **Lớp chặn chỉ phủ các lệnh của bộ này** (`cldx`, `agyx`, `ask-ai`, `ai-handoff`). Gõ thẳng `agy` trong repo công ty, hoặc mở repo công ty từ trang điều khiển từ xa của Antigravity, thì không có gì chặn. Repo công ty nằm ngoài thư mục gốc và không khớp mẫu remote cũng không được nhận ra.
-- **Chưa thử với tài khoản thật.** Bộ này đã test bằng CLI giả lập và zsh 5.9 trên Linux (40 ca, chạy lại bằng `tests/test-ask.sh` và `tests/test-shell.sh`). Các bước 5–12 là lần chạy thật đầu tiên; báo lại chỗ nào không khớp.
+| `agyx` chỉ có trạng thái git | Thiếu `python3`, hoặc repo chưa có phiên `cldx` nào trên máy này |
 
 ## Gỡ cài đặt
 
-1. Xoá 3 dòng dưới chú thích `# AI accounts (cld / cldx)` trong `~/.zshrc`.
-2. Xoá `~/.config/ai-accounts.zsh`, `~/.config/ai-accounts.conf`, và `ask-ai`, `ai-handoff`, `ai-is-company` trong `~/.local/bin/`.
-3. (Nếu muốn) `agy remote-control stop`; xoá `~/.claude-shbvn`, `~/.claude-personal` sau khi `/logout` trong từng lệnh.
+Xoá 3 dòng dưới chú thích `# AI accounts` trong `~/.zshrc`; xoá `~/.config/ai-accounts.zsh`, `~/.local/bin/ask-ai`, `~/.local/bin/ai-handoff`. Nếu muốn: `agy remote-control stop`, và xoá `~/.claude-shbvn`, `~/.claude-personal`.

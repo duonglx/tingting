@@ -1,8 +1,8 @@
 # ai-sdlc-kit
 
-Bộ lệnh để dùng nhiều gói AI trên một máy Mac mà không lẫn dữ liệu công ty với cá nhân:
+Bộ lệnh để dùng nhiều gói AI trên một máy Mac. Bạn tự chọn tài khoản bằng lệnh gõ:
 
-- `cld`  — Claude Code bằng tài khoản công ty (SHBVN). Không gửi gì ra ngoài.
+- `clds` — Claude Code bằng tài khoản công ty (SHBVN).
 - `cldx` — Claude Code bằng tài khoản cá nhân; Claude tự đẩy việc đọc sang Google Ultra qua `ask-ai`.
 - `agyx` — khi Claude hết hạn mức: làm tiếp trong Antigravity CLI, có kèm ngữ cảnh.
 
@@ -10,7 +10,7 @@ Bộ lệnh để dùng nhiều gói AI trên một máy Mac mà không lẫn d�
 
 | Thư mục | Nội dung |
 |---|---|
-| `delegate/` | `ask-ai`, `ai-handoff`, `ai-is-company` (được cài vào `~/.local/bin`) |
+| `delegate/` | `ask-ai`, `ai-handoff` (được cài vào `~/.local/bin`) |
 | `setup/` | `install.sh`, các hàm zsh, đoạn quy tắc cho `CLAUDE.md` / `AGENTS.md` |
 | `tests/` | `test-ask.sh`, `test-shell.sh` (chạy bằng CLI giả lập trong `tests/stubs/`) |
 

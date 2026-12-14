@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Test ask.sh bằng CLI giả lập. Chạy: tests/test-ask.sh
+# Test ask-ai bằng CLI giả lập. Chạy: tests/test-ask.sh
 set -u
 here=$(cd "$(dirname "$0")" && pwd); ask="$here/../delegate/ask-ai"
 export PATH="$here/stubs:$PATH"
-export AI_DELEGATE=personal SHBVN_ROOT=none AI_ACCOUNTS_CONF=/dev/null
-unset SHBVN_REMOTE_PATTERN ASK_MODEL
+unset ASK_MODEL
 t=$(mktemp -d)   # thư mục tạm, hệ điều hành tự dọn
 cd "$t" && git init -q && echo a > f && git add f && git -c user.email=t@t -c user.name=t commit -qm i
 pass=0; fail=0
@@ -25,16 +24,5 @@ rm -f stub-wrote-this.txt
 echo dirty >> f   # cây đang có thay đổi chưa commit vẫn phải chạy được
 check "chạy khi cây đang bẩn"     0 "$ask" gemini "x"
 check "cờ đặt sau -p bị bắt"      3 env AGY_FLAGS="--mode plan" AGY_BIN="$here/stubs/agy-badorder" "$ask" gemini "x"
-check "không phải phiên cá nhân → chặn" 6 env -u AI_DELEGATE "$ask" gemini "x"
-check "repo công ty → chặn"            6 env SHBVN_ROOT="$(dirname "$t")" "$ask" gemini "x"
-check "repo công ty → chặn cả codex"   6 env SHBVN_ROOT="$(dirname "$t")" "$ask" codex "x"
-check "SHBVN_ROOT có / cuối → vẫn chặn"   6 env SHBVN_ROOT="$(dirname "$t")/" "$ask" gemini "x"
-ln -s "$(dirname "$t")" "$t.lnk"
-check "SHBVN_ROOT là symlink → vẫn chặn"   6 env SHBVN_ROOT="$t.lnk" "$ask" gemini "x"
-check "SHBVN_ROOT không tồn tại → chặn"    6 env SHBVN_ROOT=/khong/ton/tai "$ask" gemini "x"
-check "chưa cấu hình SHBVN_ROOT → chặn"    6 env -u SHBVN_ROOT "$ask" gemini "x"
-git remote add origin https://gitlab.shinhan.example/core/app.git
-check "git remote khớp mẫu công ty → chặn" 6 env SHBVN_REMOTE_PATTERN='gitlab\.shinhan' "$ask" gemini "x"
-check "remote không khớp → chạy"           0 env SHBVN_REMOTE_PATTERN='khong-khop' "$ask" gemini "x"
 check "ASK_MODEL có dấu cách → chạy"       0 env ASK_MODEL="Claude Opus 5.5 (Thinking)" "$ask" gemini "x"
 echo "passed=$pass failed=$fail"; [ $fail -eq 0 ]
