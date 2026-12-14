@@ -2,14 +2,17 @@
 # ai-handoff — gom ngữ cảnh để tiếp tục công việc ở một agent khác (vd. agy) khi Claude chạm giới hạn.
 # KHÔNG cần Claude chạy: đọc git + bản ghi phiên Claude Code gần nhất của repo này.
 # Ghi ra <git-dir>/ai-handoff.md (nằm trong .git nên không bao giờ bị commit) và in đường dẫn.
+# ai-handoff --print  → in luôn nội dung.
 set -uo pipefail
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "ERROR: không ở trong git repo" >&2; exit 2; }
-shb="${SHBVN_ROOT:-$HOME/work/shbvn}"
-case "$root/" in "$shb"/*) echo "BLOCKED: repo thuộc SHBVN. Không chuyển ngữ cảnh công ty sang tài khoản cá nhân." >&2; exit 6;; esac
-cfg="${CLAUDE_CONFIG_DIR:-$HOME/.claude-personal}"
+here=$(cd "$(dirname "$0")" && pwd)
+"$here/ai-is-company" "$root"; ic=$?
+[ $ic -eq 1 ] || { echo "BLOCKED: repo thuộc công ty hoặc chưa xác định được (mã $ic). Không chuyển ngữ cảnh công ty sang tài khoản cá nhân." >&2; exit 6; }
 out="$(cd "$root" && cd "$(git rev-parse --git-dir)" && pwd)/ai-handoff.md"
-proj="$cfg/projects/$(printf '%s' "$root" | sed 's/[^A-Za-z0-9]/-/g')"
-last=$(ls -t "$proj"/*.jsonl 2>/dev/null | head -1)
+# Tìm bản ghi phiên: thư mục cấu hình cá nhân và thư mục mặc định (app desktop / Remote Control).
+# KHÔNG bao giờ đọc ~/.claude-shbvn.
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then cfgs="$CLAUDE_CONFIG_DIR"; else cfgs="$HOME/.claude-personal:$HOME/.claude"; fi
+case ":$cfgs:" in *shbvn*) echo "BLOCKED: không đọc bản ghi phiên của tài khoản công ty." >&2; exit 6;; esac
 
 {
   echo "# Handoff — $(basename "$root") — $(date '+%Y-%m-%d %H:%M')"
@@ -21,10 +24,31 @@ last=$(ls -t "$proj"/*.jsonl 2>/dev/null | head -1)
   echo "--- 5 commit gần nhất"; git -C "$root" log --oneline -5 2>/dev/null
   echo "--- thay đổi chưa commit"; git -C "$root" diff HEAD --stat 2>/dev/null | tail -15; echo '```'
   echo; echo "## Hội thoại gần nhất với Claude Code"
-  if [ -n "$last" ] && command -v python3 >/dev/null 2>&1; then
-    python3 - "$last" "${HANDOFF_MESSAGES:-12}" <<'PY'
-import json, sys
-path, n = sys.argv[1], int(sys.argv[2]); msgs = []
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$root" "${HANDOFF_MESSAGES:-12}" "$cfgs" <<'PY'
+import glob, json, os, sys
+root, n, cfgs = os.path.realpath(sys.argv[1]).lower(), int(sys.argv[2]), sys.argv[3].split(":")
+def session_cwd(p):            # thư mục làm việc ghi trong bản ghi phiên
+    try:
+        with open(p, encoding="utf-8", errors="replace") as f:
+            for i, line in enumerate(f):
+                if i > 200: break
+                try: c = json.loads(line).get("cwd")
+                except Exception: continue
+                if c: return os.path.realpath(c).lower()
+    except OSError: pass
+    return None
+files = []
+for c in cfgs:
+    files += glob.glob(os.path.join(c, "projects", "*", "*.jsonl"))
+files.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+path = None
+for p in files[:60]:           # chỉ xét 60 phiên mới nhất
+    c = session_cwd(p)
+    if c and (c == root or c.startswith(root + os.sep)): path = p; break
+if not path:
+    print("(không tìm thấy phiên Claude Code nào của repo này — chỉ có trạng thái git)"); sys.exit(0)
+msgs = []
 for line in open(path, encoding="utf-8", errors="replace"):
     try: d = json.loads(line)
     except Exception: continue
@@ -48,7 +72,8 @@ for who, text in msgs[-n:]:
 if not msgs: print("(không trích được tin nhắn nào)")
 PY
   else
-    echo "(không tìm thấy bản ghi phiên ở $proj, hoặc máy không có python3 — chỉ có trạng thái git)"
+    echo "(máy không có python3 — chỉ có trạng thái git)"
   fi
 } > "$out"
-echo "$out"
+# --print: in nội dung ra stdout (dùng khi agent không đọc được file trong .git); mặc định in đường dẫn.
+if [ "${1:-}" = "--print" ]; then cat "$out"; else echo "$out"; fi

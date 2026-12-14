@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# ask.sh <gemini|codex> "<câu hỏi>"
+# ask-ai <gemini|codex> "<câu hỏi>"
 # Đẩy một việc CHỈ ĐỌC (khảo sát codebase, đọc tài liệu/log dài, tra cứu, ý kiến thứ hai)
 # sang gói Google Ultra (agy) hoặc ChatGPT (codex). In câu trả lời ra stdout.
 # Exit: 0 ok · 2 sai cách gọi · 3 model lỗi/trả rỗng · 4 model đã sửa file · 5 chưa đăng nhập · 6 bị chặn (repo công ty / không phải phiên cá nhân)
 set -uo pipefail
 who="${1:-}"; q="${2:-}"
-[ -n "$q" ] || { echo "usage: ask.sh <gemini|codex> \"question\"" >&2; exit 2; }
+me=$(basename "$0"); here=$(cd "$(dirname "$0")" && pwd)
+[ -n "$q" ] || { echo "usage: $me <gemini|codex> \"question\"" >&2; exit 2; }
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "ERROR: không ở trong git repo" >&2; exit 2; }
 # Hàng rào dữ liệu: chỉ phiên cá nhân (mở bằng `cldx`) mới được gửi nội dung repo sang Google/OpenAI.
 # Exit 6 = bị chặn theo chính sách; không được tìm cách vượt.
-shb="${SHBVN_ROOT:-$HOME/work/shbvn}"
-case "$root/" in "$shb"/*) echo "BLOCKED: repo thuộc SHBVN ($shb). Không gửi code công ty sang tài khoản cá nhân." >&2; exit 6;; esac
+"$here/ai-is-company" "$root"; ic=$?
+[ $ic -eq 1 ] || { echo "BLOCKED: repo thuộc công ty hoặc chưa xác định được (mã $ic). Không gửi code công ty sang tài khoản cá nhân." >&2; exit 6; }
 [ "${AI_DELEGATE:-}" = personal ] || { echo "BLOCKED: uỷ thác chỉ bật trong phiên cá nhân (mở Claude bằng lệnh cldx)." >&2; exit 6; }
 # Luôn dùng hạn mức gói, không để CLI chuyển sang tính tiền API.
 unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN OPENAI_API_KEY CODEX_API_KEY
@@ -36,7 +37,12 @@ case "$who" in
     agy=${AGY_BIN:-agy}
     "$agy" usage >/dev/null 2>&1 </dev/null || { echo "ERROR: agy chưa đăng nhập (chạy 'agy' một lần để đăng nhập gói Google)" >&2; exit 5; }
     # agy: mọi cờ phải đứng TRƯỚC -p; -p nhận ngay đối số kế tiếp làm prompt (đã kiểm với agy 1.5.30).
-    (cd "$root" && $agy ${AGY_FLAGS:---sandbox --mode plan --print-timeout 9m} -p "$q$rules" </dev/null) >"$out" 2>"$err"; rc=$?
+    # ASK_MODEL: tên model (có thể chứa dấu cách), vd ASK_MODEL="Claude Opus 5.5 (Thinking)". Lấy tên bằng `agy models`.
+    if [ -n "${ASK_MODEL:-}" ]; then
+      (cd "$root" && $agy ${AGY_FLAGS:---sandbox --mode plan --print-timeout 9m} --model "$ASK_MODEL" -p "$q$rules" </dev/null) >"$out" 2>"$err"; rc=$?
+    else
+      (cd "$root" && $agy ${AGY_FLAGS:---sandbox --mode plan --print-timeout 9m} -p "$q$rules" </dev/null) >"$out" 2>"$err"; rc=$?
+    fi
     ;;
   codex)
     cx=${CODEX_BIN:-codex}
@@ -45,7 +51,7 @@ case "$who" in
     # Cờ đã kiểm với codex-cli 0.177.4.
     printf '%s' "$q$rules" | $cx exec ${CODEX_FLAGS:--s read-only --ephemeral} -C "$root" -o "$out" - >/dev/null 2>"$err"; rc=$?
     ;;
-  *) echo "usage: ask.sh <gemini|codex> \"question\"" >&2; exit 2;;
+  *) echo "usage: $me <gemini|codex> \"question\"" >&2; exit 2;;
 esac
 
 if [ "$(snap)" != "$before" ]; then

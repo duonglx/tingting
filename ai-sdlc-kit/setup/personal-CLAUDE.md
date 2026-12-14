@@ -7,6 +7,9 @@ Gọi `ask-ai gemini "<câu hỏi tự đủ ngữ cảnh>"` TRƯỚC khi tự l
 - đọc/tóm tắt file dài, log dài, tài liệu dài;
 - tra cứu trên web, so sánh thư viện.
 
+Cách gọi: dùng công cụ Bash với `timeout: 600000` (10 phút), vì một lần hỏi có thể mất vài phút.
+Muốn hỏi model Claude trong gói Google thay vì Gemini (ý kiến thứ hai): `ASK_MODEL="<tên model>" ask-ai gemini "..."` — chỉ khi tôi yêu cầu.
+
 KHÔNG uỷ thác: việc sửa code; tra cứu nhỏ (1–3 file, một lệnh grep); bất cứ thứ gì chứa bí mật/khoá.
 
 Sau khi nhận câu trả lời:
