@@ -107,6 +107,22 @@ agyx
 
 > Địa chỉ trang điều khiển (`antigravity.google.com`) lấy từ hướng dẫn bên thứ ba; nếu không đúng, xem thông tin `agy remote-control status` in ra.
 
+## Bước 10 — (Tuỳ chọn) Mỗi lệnh debug bằng một profile Chrome
+
+Claude Code không có cờ hay cài đặt nào để chọn profile Chrome. Theo tài liệu chính thức (<https://code.claude.com/docs/en/chrome>), thứ quyết định là **tài khoản Claude mà extension đang đăng nhập**: extension phải cùng tài khoản và cùng tổ chức (organization) với phiên Claude Code, nếu khác thì báo `Browser extension is not connected`. Email Google của profile Chrome không liên quan.
+
+1. Trong `cldx` gõ `/status`, ghi lại tài khoản và dòng `Organization`. Làm tương tự trong `clds`.
+2. Mở profile Chrome dành cho việc cá nhân → bấm biểu tượng extension Claude → nếu đang đăng nhập tài khoản khác thì đăng xuất, rồi đăng nhập **đúng tài khoản Claude của `cldx`**.
+3. Mở profile Chrome dành cho SHBVN → đăng nhập extension bằng **đúng tài khoản Claude của `clds`**.
+4. Trong `cldx` gõ `/chrome` → chọn bật mặc định ("Enabled by default"). Làm lại trong `clds`. Sau đó gõ `/chrome` trong từng lệnh để kiểm tra dòng `Status`.
+5. Thử: mở cả hai profile Chrome, trong `cldx` bảo Claude "mở tab example.com" và xem tab hiện ở cửa sổ nào; lặp lại với `clds`.
+
+Nếu Claude hỏi chọn trình duyệt thì chọn đúng cửa sổ; đổi lại bằng `/chrome`. Tắt cho một phiên: `cldx --no-chrome`.
+
+> Chưa thử trên máy thật, và tài liệu không nói rõ ba điểm: (a) cài đặt "bật mặc định" có lưu riêng theo `clds`/`cldx` không; (b) hai profile của cùng một Chrome có hiện thành hai mục riêng khi chọn trình duyệt không; (c) chạy `clds` và `cldx` cùng lúc có giành nhau kết nối không. File cấu hình kết nối (`~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.anthropic.claude_code_browser_extension.json`) dùng chung cho mọi profile và được ghi lại khi đổi thư mục cấu hình; nếu mất kết nối sau khi đổi giữa `clds` và `cldx`, thoát hẳn Chrome rồi mở lại.
+>
+> Bật Chrome mặc định làm mỗi phiên tốn thêm hạn mức vì công cụ trình duyệt luôn được nạp. Muốn tiết kiệm: để tắt, khi cần thì chạy `cldx --chrome`.
+
 ---
 
 ## Dùng hằng ngày
@@ -138,6 +154,7 @@ agyx
 | `ask-ai` chạy lâu | Mỗi lần gọi tối đa 9 phút. Hỏi câu hẹp hơn |
 | `ask-ai`: `đã thay đổi file` (exit 4) | `agy` đã ghi file dù được yêu cầu chỉ đọc. Xem `git status` |
 | Muốn hỏi model Claude của gói Google thay vì Gemini | `ASK_MODEL="<tên từ agy models>" ask-ai gemini "..."` |
+| `Browser extension is not connected` | Extension trong profile Chrome đó đăng nhập tài khoản/tổ chức Claude khác với phiên đang chạy. So với `/status`, xem Bước 10 |
 | `agyx` chỉ có trạng thái git | Thiếu `python3`, hoặc repo chưa có phiên `cldx` nào trên máy này |
 
 ## Gỡ cài đặt
