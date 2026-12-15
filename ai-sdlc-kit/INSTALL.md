@@ -123,36 +123,41 @@ Nếu Claude hỏi chọn trình duyệt thì chọn đúng cửa sổ; đổi l
 >
 > Bật Chrome mặc định làm mỗi phiên tốn thêm hạn mức vì công cụ trình duyệt luôn được nạp. Muốn tiết kiệm: để tắt, khi cần thì chạy `cldx --chrome`.
 
-## Bước 11 — (Tuỳ chọn) Hai tài khoản dùng chung bộ nhớ của một dự án
+## Bước 11 — (Tuỳ chọn) Hai tài khoản dùng chung ngữ cảnh, bộ nhớ và rule
 
-Theo tài liệu chính thức (<https://code.claude.com/docs/en/memory>):
+Mặc định `clds` và `cldx` có hai thư mục cấu hình tách nhau, nên đổi tài khoản là mất lịch sử hội thoại, bộ nhớ tự động và rule mức người dùng. Bước này gộp các phần đó về `~/.claude-shared` để tài khoản nào cũng làm tiếp được việc của tài khoản kia.
 
-| Loại | Nằm ở đâu | `clds` và `cldx` có dùng chung không |
-|---|---|---|
-| `CLAUDE.md`, `.claude/rules/`, `CLAUDE.local.md` | Trong thư mục repo | Có sẵn, không cần làm gì |
-| Bộ nhớ tự động (auto memory) | `<thư mục cấu hình>/projects/<repo>/memory/` | Không. Mỗi lệnh một thư mục riêng |
-| Lịch sử hội thoại | `<thư mục cấu hình>/projects/…/*.jsonl` | Không |
-
-Để bộ nhớ tự động của **một repo** dùng chung, đặt `autoMemoryDirectory` trong file cài đặt cục bộ của repo đó (cả hai lệnh đều đọc file này):
+Thoát hết các phiên Claude Code, rồi chạy:
 
 ```bash
-cd <repo>
-mkdir -p .claude ~/.claude-shared-memory/"$(basename "$PWD")"
+bash ~/ttn-kit/ai-sdlc-kit/setup/share-accounts.sh
 ```
 
-Tạo (hoặc thêm khoá vào) `.claude/settings.local.json`:
+| Phần | Sau khi chạy |
+|---|---|
+| Lịch sử hội thoại, bộ nhớ tự động (`projects/`), điểm khôi phục file (`file-history/`) | Dùng chung |
+| `rules/`, `skills/`, `agents/`, `commands/` mức người dùng | Dùng chung |
+| `CLAUDE.md` mức người dùng | Dùng chung: sửa ở `~/.claude-shared/CLAUDE.md` |
+| `CLAUDE.md`, `.claude/` trong repo | Vốn đã dùng chung |
+| Đăng nhập, `settings.json`, plugin, MCP | Vẫn riêng từng tài khoản |
 
-```json
-{ "autoMemoryDirectory": "~/.claude-shared-memory/<tên-repo>" }
+Script không xoá gì: thư mục và file gốc được đổi tên thành `<tên>.bak-<thời điểm>`. Nếu cùng một dự án đã có bộ nhớ ở cả hai tài khoản, bản của `cldx` được giữ làm bản chính, bản của `clds` nằm cạnh với đuôi `.from-shbvn`; mở Claude trong dự án đó và bảo nó gộp lại.
+
+Cách dùng sau khi gộp:
+
+```bash
+cldx -c                  # làm tiếp hội thoại gần nhất của thư mục này, dù tài khoản nào tạo ra
+clds -r                  # chọn một hội thoại cũ từ danh sách
+clds -c --fork-session   # tách nhánh mới từ hội thoại gần nhất (khi bên kia còn đang mở nó)
 ```
 
-Sau đó gõ `/memory` trong cả `clds` và `cldx` để xem thư mục auto memory đã trỏ về cùng một chỗ chưa. Bộ nhớ cũ nằm ở `~/.claude-personal/projects/<repo>/memory/` và `~/.claude-shbvn/projects/<repo>/memory/`; muốn giữ thì chép các file `.md` sang thư mục mới.
-
-> - Đừng commit `.claude/settings.local.json`.
-> - Không đặt khoá này trong `settings.json` của `~/.claude-shbvn` hay `~/.claude-personal`: tài liệu không nói Claude Code có tự tách thư mục con theo từng dự án hay không, nên có thể mọi dự án bị trộn chung một bộ nhớ.
-> - Tài liệu không nói gì về hai thư mục cấu hình cùng ghi một thư mục bộ nhớ. Tránh mở `clds` và `cldx` cùng lúc trên cùng repo.
-> - Nếu `permissions.blockReadsOutsideWorkingDirectories` đang bật thì đường dẫn do file trong repo chỉ định sẽ không được dùng.
-> - Chưa thử trên máy thật.
+> - **Đã thử:** trên Linux với Claude Code 2.1.347, phiên tạo qua thư mục cấu hình này được `-r` mở lại qua thư mục cấu hình kia, ghi tiếp vào cùng file, và thư mục bộ nhớ tự động nằm trong phần dùng chung (`tests/test-share.sh` kiểm phần gộp file).
+> - **Chưa thử:** trên macOS, và mở lại hội thoại bằng một tài khoản **khác** tài khoản đã tạo ra nó (lần thử trên dùng cùng một tài khoản). Nếu `-c` báo lỗi khi đổi tài khoản, dùng tạm: `cldx "$(ai-handoff --print)"`.
+> - Cách này dựa trên symlink, tài liệu chính thức không nhắc tới. Bản cập nhật Claude Code sau này có thể làm khác đi.
+> - Đừng mở **cùng một hội thoại** ở hai terminal cùng lúc: tài liệu nói tin nhắn có thể bị mất. Hai terminal hai tài khoản thì mỗi bên một hội thoại riêng; bộ nhớ và rule vẫn chung.
+> - Làm tiếp một hội thoại dài bằng tài khoản khác thì lượt đầu tiên phải đọc lại toàn bộ ngữ cảnh (bộ đệm không dùng chung giữa hai tài khoản), tốn một phần hạn mức. Gõ `/compact` trước khi đổi để giảm.
+> - `settings.json` vẫn riêng: quyền `Bash(ask-ai:*)` ở Bước 7 muốn có ở `clds` thì chép sang `~/.claude-shbvn/settings.json`.
+> - Hoàn tác: xoá symlink (ví dụ `rm ~/.claude-shbvn/projects`, lệnh này chỉ xoá liên kết) rồi đổi tên thư mục `.bak-…` về tên cũ.
 
 ---
 
@@ -166,12 +171,14 @@ Sau đó gõ `/memory` trong cả `clds` và `cldx` để xem thư mục auto me
 | Claude hết hạn mức, đang ngồi máy | `agyx` |
 | Claude hết hạn mức, đang ở xa | Trang Antigravity trên điện thoại → "làm tiếp việc của Claude" |
 | Quay lại Claude sau khi dùng agy | Commit trước, rồi mở lại Claude và bảo đọc `git log` + diff |
+| Đổi sang tài khoản còn hạn mức, làm tiếp việc đang dở | `cldx -c` hoặc `clds -c` (cần Bước 11) |
+| Hai terminal, hai tài khoản, cùng dự án | Mỗi bên một hội thoại; bộ nhớ và rule chung (cần Bước 11) |
 | Xem hạn mức | `/usage` trong Claude Code · `agy usage` |
 
 ## Cần biết
 
-- **Uỷ thác tự động chỉ có trong `cldx`**, vì quy tắc nằm ở `~/.claude-personal/CLAUDE.md`. Phiên `clds` không có quy tắc này nên Claude không tự gọi Gemini. Muốn `clds` cũng tự uỷ thác: chép file đó sang `~/.claude-shbvn/CLAUDE.md` (khi đó code trong phiên `clds` sẽ được gửi sang tài khoản Google của bạn).
-- **`agyx` lấy hội thoại từ phiên `cldx` hoặc phiên mặc định (`~/.claude`)**. Sau phiên `clds`, `agyx` chỉ có trạng thái git. Phiên cloud không để lại bản ghi trên Mac.
+- **Uỷ thác tự động chỉ có trong `cldx`**, vì quy tắc nằm ở `~/.claude-personal/CLAUDE.md`. Phiên `clds` không có quy tắc này nên Claude không tự gọi Gemini. Sau Bước 11, quy tắc nằm ở `~/.claude-shared/CLAUDE.md` và áp dụng cho cả hai lệnh (khi đó code trong phiên `clds` cũng được gửi sang tài khoản Google của bạn).
+- **`agyx` lấy hội thoại từ phiên `cldx` hoặc phiên mặc định (`~/.claude`)**. Sau phiên `clds`, `agyx` chỉ có trạng thái git (trừ khi đã làm Bước 11). Phiên cloud không để lại bản ghi trên Mac.
 - **Ngữ cảnh `agyx` gửi sang Google gồm 12 tin nhắn cuối.** Nếu từng dán khoá/mật khẩu vào Claude, dùng `agyx --fresh`.
 - **App Claude trên desktop và extension trong IDE không đi qua `clds`/`cldx`**; chúng dùng cấu hình mặc định `~/.claude`.
 - **Chưa thử với tài khoản thật.** Đã test bằng CLI giả lập trên zsh 5.9 (`tests/test-ask.sh`, `tests/test-shell.sh`). Các bước 4–9 là lần chạy thật đầu tiên.
@@ -190,4 +197,4 @@ Sau đó gõ `/memory` trong cả `clds` và `cldx` để xem thư mục auto me
 
 ## Gỡ cài đặt
 
-Xoá 3 dòng dưới chú thích `# AI accounts` trong `~/.zshrc`; xoá `~/.config/ai-accounts.zsh`, `~/.local/bin/ask-ai`, `~/.local/bin/ai-handoff`. Nếu muốn: `agy remote-control stop`, và xoá `~/.claude-shbvn`, `~/.claude-personal`.
+Xoá 3 dòng dưới chú thích `# AI accounts` trong `~/.zshrc`; xoá `~/.config/ai-accounts.zsh`, `~/.local/bin/ask-ai`, `~/.local/bin/ai-handoff`. Nếu muốn: `agy remote-control stop`, và xoá `~/.claude-shbvn`, `~/.claude-personal`. Nếu đã làm Bước 11 thì lịch sử và bộ nhớ nằm ở `~/.claude-shared`.

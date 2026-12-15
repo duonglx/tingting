@@ -11,8 +11,8 @@ Bộ lệnh để dùng nhiều gói AI trên một máy Mac. Bạn tự chọn 
 | Thư mục | Nội dung |
 |---|---|
 | `delegate/` | `ask-ai`, `ai-handoff` (được cài vào `~/.local/bin`) |
-| `setup/` | `install.sh`, các hàm zsh, đoạn quy tắc cho `CLAUDE.md` / `AGENTS.md` |
-| `tests/` | `test-ask.sh`, `test-shell.sh` (chạy bằng CLI giả lập trong `tests/stubs/`) |
+| `setup/` | `install.sh`, `share-accounts.sh` (hai tài khoản dùng chung ngữ cảnh, bộ nhớ, rule), các hàm zsh, đoạn quy tắc cho `CLAUDE.md` / `AGENTS.md` |
+| `tests/` | `test-ask.sh`, `test-shell.sh`, `test-share.sh` (chạy bằng CLI giả lập trong `tests/stubs/`) |
 
 ## Phần cũ, không còn dùng
 
