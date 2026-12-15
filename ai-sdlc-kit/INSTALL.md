@@ -127,7 +127,13 @@ Nếu Claude hỏi chọn trình duyệt thì chọn đúng cửa sổ; đổi l
 
 Mặc định `clds` và `cldx` có hai thư mục cấu hình tách nhau, nên đổi tài khoản là mất lịch sử hội thoại, bộ nhớ tự động và rule mức người dùng. Bước này gộp các phần đó về `~/.claude-shared` để tài khoản nào cũng làm tiếp được việc của tài khoản kia.
 
-Thoát hết các phiên Claude Code, rồi chạy:
+Thoát hết các phiên Claude Code, rồi chạy thử trước (không đổi gì, chỉ in ra sẽ làm gì):
+
+```bash
+bash ~/ttn-kit/ai-sdlc-kit/setup/share-accounts.sh --dry-run
+```
+
+Đọc kết quả; nếu ổn thì làm thật:
 
 ```bash
 bash ~/ttn-kit/ai-sdlc-kit/setup/share-accounts.sh
@@ -139,9 +145,16 @@ bash ~/ttn-kit/ai-sdlc-kit/setup/share-accounts.sh
 | `rules/`, `skills/`, `agents/`, `commands/` mức người dùng | Dùng chung |
 | `CLAUDE.md` mức người dùng | Dùng chung: sửa ở `~/.claude-shared/CLAUDE.md` |
 | `CLAUDE.md`, `.claude/` trong repo | Vốn đã dùng chung |
-| Đăng nhập, `settings.json`, plugin, MCP | Vẫn riêng từng tài khoản |
+| `settings.json` | Vẫn riêng; script chỉ thêm 2 dòng quyền ghi bộ nhớ vào `permissions.allow` |
+| Đăng nhập, plugin, MCP | Vẫn riêng từng tài khoản |
 
-Script không xoá gì: thư mục và file gốc được đổi tên thành `<tên>.bak-<thời điểm>`. Nếu cùng một dự án đã có bộ nhớ ở cả hai tài khoản, bản của `cldx` được giữ làm bản chính, bản của `clds` nằm cạnh với đuôi `.from-shbvn`; mở Claude trong dự án đó và bảo nó gộp lại.
+Script tự bảo vệ dữ liệu như sau:
+
+- Không xoá gì. Thư mục và file gốc được đổi tên thành `<tên>.bak-<thời điểm>`.
+- Mỗi thư mục chỉ bị đổi tên sau khi đã đối chiếu từng file với bản gộp (dòng `Đối chiếu N mục: thiếu 0`).
+- Dừng nếu còn phiên Claude Code đang chạy, nếu thiếu dung lượng đĩa, hoặc nếu chưa có `~/.claude-shbvn` / `~/.claude-personal`.
+- Chạy lại nhiều lần không sao; bị ngắt giữa chừng thì chạy lại là tiếp tục.
+- Nếu cùng một dự án đã có bộ nhớ ở cả hai tài khoản: bản của `cldx` là bản chính, bản của `clds` nằm cạnh với đuôi `.from-shbvn`. Mở Claude trong dự án đó và bảo nó gộp lại.
 
 Cách dùng sau khi gộp:
 
@@ -151,12 +164,18 @@ clds -r                  # chọn một hội thoại cũ từ danh sách
 clds -c --fork-session   # tách nhánh mới từ hội thoại gần nhất (khi bên kia còn đang mở nó)
 ```
 
-> - **Đã thử:** trên Linux với Claude Code 2.1.347, phiên tạo qua thư mục cấu hình này được `-r` mở lại qua thư mục cấu hình kia, ghi tiếp vào cùng file, và thư mục bộ nhớ tự động nằm trong phần dùng chung (`tests/test-share.sh` kiểm phần gộp file).
-> - **Chưa thử:** trên macOS, và mở lại hội thoại bằng một tài khoản **khác** tài khoản đã tạo ra nó (lần thử trên dùng cùng một tài khoản). Nếu `-c` báo lỗi khi đổi tài khoản, dùng tạm: `cldx "$(ai-handoff --print)"`.
+> **Đã thử trên Claude Code thật** (bản 2.1.347, Linux, chế độ `-p`): tạo hội thoại và bộ nhớ ở một thư mục cấu hình, chạy script, rồi ở thư mục cấu hình kia `-c` làm tiếp đúng hội thoại đó, đọc được bộ nhớ cũ, ghi bộ nhớ mới không bị hỏi quyền, và bên này đọc lại được. `CLAUDE.md` chung, `rules/`, `skills/`, `agents/` đều được nạp ở cả hai. Script qua 34 trường hợp test (`tests/test-share.sh`) trên bash 5.2 và bash 3.2 (bản macOS dùng).
+>
+> **Chưa thử:**
+> - macOS thật (đã thử cú pháp bash 3.2, chưa thử các lệnh `cp`, `find`, `du`, `df` bản macOS).
+> - Mở lại hội thoại bằng tài khoản **khác** tài khoản đã tạo ra nó (các lần thử trên dùng cùng một tài khoản). Nếu `-c` báo lỗi khi đổi tài khoản, dùng tạm: `cldx "$(ai-handoff --print)"`.
+> - Giao diện tương tác (các lần thử dùng `claude -p`).
+>
+> **Cần biết:**
 > - Cách này dựa trên symlink, tài liệu chính thức không nhắc tới. Bản cập nhật Claude Code sau này có thể làm khác đi.
 > - Đừng mở **cùng một hội thoại** ở hai terminal cùng lúc: tài liệu nói tin nhắn có thể bị mất. Hai terminal hai tài khoản thì mỗi bên một hội thoại riêng; bộ nhớ và rule vẫn chung.
 > - Làm tiếp một hội thoại dài bằng tài khoản khác thì lượt đầu tiên phải đọc lại toàn bộ ngữ cảnh (bộ đệm không dùng chung giữa hai tài khoản), tốn một phần hạn mức. Gõ `/compact` trước khi đổi để giảm.
-> - `settings.json` vẫn riêng: quyền `Bash(ask-ai:*)` ở Bước 7 muốn có ở `clds` thì chép sang `~/.claude-shbvn/settings.json`.
+> - Quyền `Bash(ask-ai:*)` ở Bước 7 muốn có ở `clds` thì thêm vào `~/.claude-shbvn/settings.json`.
 > - Hoàn tác: xoá symlink (ví dụ `rm ~/.claude-shbvn/projects`, lệnh này chỉ xoá liên kết) rồi đổi tên thư mục `.bak-…` về tên cũ.
 
 ---
