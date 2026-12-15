@@ -123,6 +123,37 @@ Nếu Claude hỏi chọn trình duyệt thì chọn đúng cửa sổ; đổi l
 >
 > Bật Chrome mặc định làm mỗi phiên tốn thêm hạn mức vì công cụ trình duyệt luôn được nạp. Muốn tiết kiệm: để tắt, khi cần thì chạy `cldx --chrome`.
 
+## Bước 11 — (Tuỳ chọn) Hai tài khoản dùng chung bộ nhớ của một dự án
+
+Theo tài liệu chính thức (<https://code.claude.com/docs/en/memory>):
+
+| Loại | Nằm ở đâu | `clds` và `cldx` có dùng chung không |
+|---|---|---|
+| `CLAUDE.md`, `.claude/rules/`, `CLAUDE.local.md` | Trong thư mục repo | Có sẵn, không cần làm gì |
+| Bộ nhớ tự động (auto memory) | `<thư mục cấu hình>/projects/<repo>/memory/` | Không. Mỗi lệnh một thư mục riêng |
+| Lịch sử hội thoại | `<thư mục cấu hình>/projects/…/*.jsonl` | Không |
+
+Để bộ nhớ tự động của **một repo** dùng chung, đặt `autoMemoryDirectory` trong file cài đặt cục bộ của repo đó (cả hai lệnh đều đọc file này):
+
+```bash
+cd <repo>
+mkdir -p .claude ~/.claude-shared-memory/"$(basename "$PWD")"
+```
+
+Tạo (hoặc thêm khoá vào) `.claude/settings.local.json`:
+
+```json
+{ "autoMemoryDirectory": "~/.claude-shared-memory/<tên-repo>" }
+```
+
+Sau đó gõ `/memory` trong cả `clds` và `cldx` để xem thư mục auto memory đã trỏ về cùng một chỗ chưa. Bộ nhớ cũ nằm ở `~/.claude-personal/projects/<repo>/memory/` và `~/.claude-shbvn/projects/<repo>/memory/`; muốn giữ thì chép các file `.md` sang thư mục mới.
+
+> - Đừng commit `.claude/settings.local.json`.
+> - Không đặt khoá này trong `settings.json` của `~/.claude-shbvn` hay `~/.claude-personal`: tài liệu không nói Claude Code có tự tách thư mục con theo từng dự án hay không, nên có thể mọi dự án bị trộn chung một bộ nhớ.
+> - Tài liệu không nói gì về hai thư mục cấu hình cùng ghi một thư mục bộ nhớ. Tránh mở `clds` và `cldx` cùng lúc trên cùng repo.
+> - Nếu `permissions.blockReadsOutsideWorkingDirectories` đang bật thì đường dẫn do file trong repo chỉ định sẽ không được dùng.
+> - Chưa thử trên máy thật.
+
 ---
 
 ## Dùng hằng ngày
